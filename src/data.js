@@ -3,6 +3,7 @@ const GH = 'https://github.com/eklavya2201/';
 
 export const me = {
   name: 'Eklavya Pandey',
+  sign: 'EKLAVYA', // the 3D letters over the first island
   line: 'AI engineer who starts from the business problem, then builds the fix, ships it and measures it.',
   edu: 'B.Tech Computer Engineering, Thakur College of Engineering and Technology, Mumbai. Graduating 2028.',
   links: [

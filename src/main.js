@@ -36,19 +36,20 @@ const h = new Date().getHours(); setNight(h < 6 || h >= 19);
 $('night').onclick = () => setNight(!night);
 
 // ---- travel
-let at = 0, t = 0, spin = 0, tilt = 0, hover = null;
+let dist = 60, shift = 0, at = 0, t = 0, spin = 0, tilt = 0, hover = null;
 const nav = document.querySelector('.bar');
 nav.innerHTML = `<button class="b step" data-d="-1" aria-label="Previous island">&lt;</button>${islands.map((s, i) => `<button class="b isl" data-i="${i}">${esc(s.name)}</button>`).join('')}<button class="b step" data-d="1" aria-label="Next island">&gt;</button>`;
 nav.onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.d ? at + +b.dataset.d : +b.dataset.i); };
 function go(i, hash = true) {
   at = Math.max(0, Math.min(islands.length - 1, i)); if (calm) t = at; spin = tilt = 0;
-  const s = islands[at]; $('title').textContent = s.title; $('blurb').textContent = s.blurb; $('hint').hidden = at > 0;
+  const s = islands[at]; $('title').textContent = s.title; $('blurb').textContent = s.blurb; $('hint').hidden = at > 0; fit();
   nav.querySelectorAll('.isl').forEach((b, n) => n === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
   nav.querySelector('[data-d="-1"]').disabled = !at; nav.querySelector('[data-d="1"]').disabled = at === islands.length - 1;
   if (hash) history.replaceState(null, '', at ? '#' + s.id : location.pathname);
 }
-if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'Swipe to travel. Tap a building to go in.';
-$('logo').onclick = () => go(0);
+if (matchMedia('(pointer: coarse), (max-width: 900px)').matches) $('hint').textContent = 'Use the arrows to travel. Tap a building to go in.';
+$('logo').textContent = me.name.split(' ')[0]; $('logo').onclick = () => go(0);
+const gh = me.links.find(([n]) => n === 'GitHub'); $('github').hidden = !gh; if (gh) $('github').href = gh[1];
 
 // ---- stories
 const panel = $('panel'), term = $('term');
@@ -116,8 +117,8 @@ const cmds = {
   open: a => { const s = Object.entries(world.stories).find(([id, o]) => id === a || key(o.s.name) === a); if (!s) return say(`Nothing called "${a}". Try ls.`); term.close(); openStory(s[0]); },
   whoami: () => say(`${me.name}. ${me.line}`), skills: () => me.skills.forEach(([k, v]) => say(`${k}: ${v}`)), links: () => me.links.forEach(([k, v]) => say(`${k}: ${v}`)),
   night: () => setNight(true), day: () => setNight(false), resume: () => { location.href = '/resume'; }, clear: () => $('out').replaceChildren(), exit: () => term.close(),
-  npx: () => { term.close(); openStory('breakinggood'); },
-  sudo: a => { if (a !== 'hireme') return say('Nice try. The one that works is: sudo hire me'); term.close(); party(); $('title').textContent = 'Permission granted'; $('blurb').textContent = 'Message me on LinkedIn: linkedin.com/in/eklavya22'; },
+  npx: () => { if (!world.stories.breakinggood) return say('Not on this island.'); term.close(); openStory('breakinggood'); },
+  sudo: a => { if (a !== 'hireme') return say('Nice try. The one that works is: sudo hire me'); term.close(); party(); $('title').textContent = 'Permission granted'; $('blurb').textContent = `Message me on ${me.links[0][0]}: ${me.links[0][1].replace('https://', '')}`; },
 };
 term.querySelector('form').onsubmit = e => {
   e.preventDefault(); const v = $('in').value.trim(); $('in').value = ''; if (!v) return; say('> ' + v, 'you');
@@ -125,8 +126,16 @@ term.querySelector('form').onsubmit = e => {
 };
 
 // ---- frame loop
-const look = new THREE.Vector3(), focus = new THREE.Vector3(), v = new THREE.Vector3(); let s2 = 0, t2 = 0, dist = 60;
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; dist = Math.max(58, 60 / Math.min(1, camera.aspect * .85)); scene.fog.near = dist + 32; scene.fog.far = dist + 175; camera.updateProjectionMatrix(); }
+const look = new THREE.Vector3(), focus = new THREE.Vector3(), v = new THREE.Vector3(); let s2 = 0, t2 = 0;
+let dist2 = 60, shift2 = 0;
+// On narrow screens the text card sits below the island, so aim the camera at the space left above it.
+function fit() {
+  const W = innerWidth, H = innerHeight, narrow = W <= 900 && H > W; dist = Math.max(58, 60 / Math.min(1, W / H * .85)); shift = 0;
+  if (narrow) { const top = document.querySelector('.top').getBoundingClientRect().bottom + 30, end = document.querySelector('.intro').getBoundingClientRect().top - 6, free = Math.max(end - top, 120);
+    dist = Math.max(dist, 25 * H / (free * .536)); shift = H / 2 - (top + end) / 2; }
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; fit(); dist2 = dist; shift2 = shift; }
+document.fonts.ready.then(resize);
 addEventListener('resize', resize); resize();
 const clock = new THREE.Clock();
 function frame() {
@@ -138,8 +147,10 @@ function frame() {
   hero.userData.limbs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(now * 11 + (i % 2) * Math.PI) * .8 : 0; });
   pathAt(t, look); focus.set(look.x, look.y + 3.2, look.z - 7);
   s2 = THREE.MathUtils.damp(s2, spin, 9, dt); t2 = THREE.MathUtils.damp(t2, tilt, 9, dt);
+  dist2 = calm ? dist : THREE.MathUtils.damp(dist2, dist, 5, dt); shift2 = calm ? shift : THREE.MathUtils.damp(shift2, shift, 5, dt);
+  scene.fog.near = dist2 + 32; scene.fog.far = dist2 + 175; camera.setViewOffset(innerWidth, innerHeight, 0, shift2, innerWidth, innerHeight);
   const az = .42 + s2, el = .5 + t2;
-  camera.position.set(focus.x + Math.sin(az) * Math.cos(el) * dist, focus.y + Math.sin(el) * dist, focus.z + Math.cos(az) * Math.cos(el) * dist);
+  camera.position.set(focus.x + Math.sin(az) * Math.cos(el) * dist2, focus.y + Math.sin(el) * dist2, focus.z + Math.cos(az) * Math.cos(el) * dist2);
   camera.lookAt(focus);
   sun.position.set(focus.x - 18, focus.y + 42, focus.z + 30); sun.target.position.copy(focus);
   const d = world.drone, c = centre[1]; d.position.set(c.x + Math.cos(now * .5) * 9, c.y + 14 + Math.sin(now * 1.3) * .6, c.z - 2 + Math.sin(now * .5) * 7); d.rotation.y = -now * .5; d.userData.rotors.forEach(r => { r.rotation.y = now * 30; });

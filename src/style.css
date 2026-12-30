@@ -24,3 +24,5 @@ pre{background:var(--ink);color:var(--paper);padding:.7rem .9rem;overflow:auto;f
 @media(max-width:720px){#panel{margin:auto 0 0;width:100vw;max-width:none;height:auto;max-height:78dvh;border-left:0;border-top:6px solid var(--hot)}}
 @media(max-height:560px){#blurb,#hint{display:none}.intro{bottom:4.6rem}}
 @media(prefers-reduced-motion:reduce){#panel[open]{animation:none}}
+@media(max-width:900px) and (orientation:portrait){.intro{padding:.7rem .9rem .5rem;font-size:.95rem;line-height:1.35}.intro h1{font-size:2.1rem;margin-bottom:.3rem}#hint{font-size:.88rem}}
+@media(max-width:480px){#logo{display:none}.top{flex-wrap:wrap;justify-content:flex-end}.top .sp{display:none}}

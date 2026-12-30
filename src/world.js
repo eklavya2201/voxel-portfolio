@@ -1,21 +1,23 @@
 import * as THREE from 'three';
 import { Vox, noise, word } from './vox.js';
-import { buildings } from './buildings.js';
-import { islands } from './data.js';
+import { buildings, house } from './buildings.js';
+import { me, islands } from './data.js';
 
 export const GAP = 46;
 const ground = {
   home: ['#6cb04f', '#7a5236'], antihorizn: ['#2f8557', '#24573d'], work: ['#86ad57', '#80593b'],
   clients: ['#e2c98f', '#a97f50'], opensource: ['#5aa06a', '#6b5140'], lab: ['#9a8fb8', '#5a5070'],
 };
-// where each story stands, in ground blocks
+// where each story stands, in ground blocks. New stories take the next free slot.
+const slots = [[0, -4], [-7, 0], [7, 0], [-6, -7], [6, -7]];
+const spotOf = (s, n) => spots[s.id] || slots[n % slots.length];
 const spots = {
   about: [-5, -2], mcp: [0, -4], faraday: [-8, 1], library: [8, 1], upsy: [-7, -1], aatreus: [0, -5], sheldon: [7, 0],
   sniffi: [-7, 0], mascot: [0, -4], vans: [6, 0], breakinggood: [-4, -3], openvino: [6, 0],
   tokenmeter: [-9, 1], agenttrace: [-4, -6], interviewops: [0, 0], cricvision: [4, -7], sakha: [9, 0],
 };
 const nuggetAt = { home: [8, -7], antihorizn: [-7, -7], work: [9, -6], clients: [-9, -5], opensource: [0, -9], lab: [-1, -10] };
-export const centre = islands.map((_, i) => new THREE.Vector3(i * GAP, [0, 3, -1, 4, 0, 5][i], [0, -7, 5, -5, 6, -2][i]));
+export const centre = islands.map((_, i) => new THREE.Vector3(i * GAP, [0, 3, -1, 4, 0, 5][i % 6], [0, -7, 5, -5, 6, -2][i % 6]));
 const radius = id => (id === 'home' ? 11 : 13);
 const FRONT = 7; // the footpath runs along z = +7 on every island
 
@@ -26,7 +28,7 @@ export function pathAt(t, out = new THREE.Vector3()) {
 }
 
 function terrain(id) {
-  const [top, dirt] = ground[id], r = radius(id), v = new Vox(1, .05), R = r + 2;
+  const [top, dirt] = ground[id] || ['#7fae58', '#7a5236'], r = radius(id), v = new Vox(1, .05), R = r + 2;
   for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) {
     const a = Math.atan2(z, x), edge = r + Math.sin(a * 3 + r) * 1.2 + noise(x, 1, z) * .9, d = Math.hypot(x, z);
     if (d > edge) continue;
@@ -42,7 +44,7 @@ function terrain(id) {
   } else {
     const path = id === 'lab' ? '#cfc6e2' : '#d8c08a';
     paint(-15, 6, 31, 2, path);
-    for (const s of islands.find(i => i.id === id).stories) { const [x, z] = spots[s.id]; paint(x, z + 1, 1, 6 - z, path); }
+    islands.find(i => i.id === id).stories.forEach((s, n) => { const [x, z] = spotOf(s, n); paint(x, z + 1, 1, 6 - z, path); });
   }
   return v;
 }
@@ -84,19 +86,19 @@ export function makeWorld(scene) {
   islands.forEach((isl, i) => {
     const g = new THREE.Group(); g.position.copy(centre[i]); scene.add(g);
     g.add(terrain(isl.id).build());
-    const [kind, ...at] = trees[isl.id];
+    const [kind, ...at] = trees[isl.id] || ['oak', [-11, 3], [11, 2], [8, 10], [-7, 10]];
     at.forEach(([x, z], n) => { const m = tree(kind).build(); m.position.set(x, 0, z); m.rotation.y = n * Math.PI / 2; g.add(m); });
-    for (const s of isl.stories) {
-      const m = buildings[s.id]().build(), [x, z] = spots[s.id]; m.position.set(x, 0, z); g.add(m); g.updateWorldMatrix(true, true); // setFromObject does not update parents
+    isl.stories.forEach((s, n) => {
+      const m = (buildings[s.id]?.() || house(s.id)).build(), [x, z] = spotOf(s, n); m.position.set(x, 0, z); g.add(m); g.updateWorldMatrix(true, true); // setFromObject does not update parents
       const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
       const hit = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), hitMat); hit.position.copy(mid); hit.userData.story = s.id; scene.add(hit); hits.push(hit);
       stories[s.id] = { s, i, group: m, label: new THREE.Vector3(mid.x, box.max.y + .8, mid.z), lift: 0 };
-    }
-    const n = new Vox(.35).box(-1, 0, -1, 2, 2, 2, '#f6c445', 'lit').box(0, 1, 0, 1, 1, 1, '#fff0b0', 'lit').build(false), [nx, nz] = nuggetAt[isl.id];
+    });
+    const n = new Vox(.35).box(-1, 0, -1, 2, 2, 2, '#f6c445', 'lit').box(0, 1, 0, 1, 1, 1, '#fff0b0', 'lit').build(false), [nx, nz] = nuggetAt[isl.id] || [0, -10];
     n.position.set(nx, .3, nz); g.add(n); n.userData.island = isl.id; nuggets.push(n);
     const nh = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 1.8), hitMat); nh.position.set(nx, .7, nz).add(centre[i]); nh.userData.nugget = n; scene.add(nh); hits.push(nh);
   });
-  const name = word('EKLAVYA', '#fbf6e9', '#c9621f'); name.position.set(1, 11, -4); scene.add(name);
+  const name = word(me.sign, '#fbf6e9', '#c9621f'); name.position.set(1, 11, -4); scene.add(name);
 
   const planks = new Vox(1, .08), p = new THREE.Vector3(), bridge = new THREE.Group(); // stepping planks between islands
   for (let i = 0; i < islands.length - 1; i++) for (let x = 12; x <= GAP - 12; x += 1.5) {

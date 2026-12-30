@@ -5,6 +5,12 @@ const windows = (v, x0, x1, y0, y1, z, step = 3) => { for (let x = x0; x <= x1; 
 const sideWin = (v, x, z0, z1, y0, y1) => { for (let z = z0; z <= z1; z += 3) for (let y = y0; y <= y1; y += 4) v.win(x, y, z, 1, 2, 2); };
 const roof = (v, x, y, z, w, d, c) => { for (let i = 0; i * 2 < d; i++) v.box(x, y + i, z + i, w, 1, d - 2 * i, c); };
 
+// Stories without their own drawing get a small house. The id picks the colours.
+export const house = id => {
+  const n = [...id].reduce((a, c) => a + c.charCodeAt(0), 0), wall = ['#f1ead9', '#d9e4e8', '#ecd2ac', '#dfe6cf'][n % 4], top = ['#b5482f', '#2f6f73', '#3d5a80', '#8a5a34', '#6b4f8a'][n % 5];
+  return B(v => { v.box(-5, 0, -4, 10, 7 + n % 3 * 3, 8, wall); windows(v, -4, 2, 3, 5 + n % 3 * 3, 3, 6); sideWin(v, 4, -3, 1, 3, 5 + n % 3 * 3); v.box(-1, 0, 3, 2, 4, 1, top); roof(v, -6, 7 + n % 3 * 3, -5, 12, 10, top); })();
+};
+
 export const buildings = {
   about: B(v => { // a small cottage
     v.box(-5, 0, -4, 10, 6, 8, '#e9d9b8').box(-5, 0, -4, 1, 6, 1, '#7b4f30').box(4, 0, 3, 1, 6, 1, '#7b4f30').box(-5, 0, 3, 1, 6, 1, '#7b4f30').box(4, 0, -4, 1, 6, 1, '#7b4f30');
