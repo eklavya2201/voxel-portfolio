@@ -4,7 +4,7 @@ A portfolio you walk through. Every building is something I built.
 
 It is open source: change one file and it becomes yours.
 
-**[eklavya-pandey.vercel.app](https://eklavya-pandey.vercel.app)** · [plain version](https://eklavya-pandey.vercel.app/resume)
+**[eklavya2201.github.io](https://eklavya2201.github.io)** · [plain version](https://eklavya2201.github.io/resume)
 
 ![The home island](public/og.png)
 
@@ -21,7 +21,7 @@ npm run dev
 
 1. Fork this repo.
 2. Edit `src/data.js`: your name, your links, your islands and the stories on them.
-3. Change the title and description in `index.html` and `resume.html`. Run `node shot.mjs` to redraw the share image.
+3. Change the title, description and web addresses in `index.html` and `resume.html`. Run `node shot.mjs` to redraw the share image.
 4. Deploy it. On Vercel, import the repo and keep the defaults.
 
 A new story gets a house and a place to stand automatically. To draw your own building, add a function with the story's `id` to `src/buildings.js`. Most are 3 to 8 lines:
