@@ -1,0 +1,26 @@
+@import '@fontsource/jersey-10/400.css';@import '@fontsource/atkinson-hyperlegible/400.css';@import '@fontsource/atkinson-hyperlegible/700.css';
+:root{--ink:#2c241d;--paper:#fbf6e9;--edge:#c9b993;--hot:#f6c445;--px:'Jersey 10',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9fd6ec;color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible',sans-serif}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.b,.tag{font:400 1.3rem/1 var(--px);color:var(--ink);background:var(--paper);border:0;border-bottom:4px solid var(--edge);padding:.7rem .85rem .55rem;text-decoration:none;cursor:pointer;white-space:nowrap}
+.b:hover{background:#fff}.b:active{border-bottom-width:1px;margin-top:3px}.b.hot,.b[aria-current]{background:var(--hot);border-color:#b98515}.b:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #1d5f8a;outline-offset:2px}.night :focus-visible{outline-color:#fff}
+.top{position:fixed;inset:max(1rem,env(safe-area-inset-top)) 1rem auto;display:flex;gap:.5rem;align-items:flex-start;pointer-events:none}.top>*{pointer-events:auto}.top .sp{flex:1;pointer-events:none}.tag{cursor:default;background:var(--hot);border-color:#b98515}
+.intro{position:fixed;left:1.5rem;bottom:6rem;max-width:20rem;padding:1rem 1.1rem .7rem;background:var(--paper);border-bottom:4px solid var(--edge);pointer-events:none}.intro h1{font:400 clamp(2.6rem,4.6vw,3.8rem)/1 var(--px);margin:0 0 .5rem}.intro p{margin:0 0 .4rem}#hint{font-size:.95rem}
+.bar{position:fixed;left:0;right:0;bottom:max(1rem,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.4rem}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.label{position:absolute;left:0;top:0;font:400 1.3rem/1 var(--px);background:var(--ink);color:var(--paper);border:0;padding:.45rem .6rem;cursor:pointer;visibility:hidden;white-space:nowrap}.night .label{background:var(--paper);color:var(--ink)}.label.on{visibility:visible;pointer-events:auto}.label.hov,.night .label.hov{background:var(--hot);color:var(--ink);z-index:2}
+dialog{border:0;padding:1.6rem;color:var(--ink);background:var(--paper);overscroll-behavior:contain}dialog::backdrop{background:rgb(20 24 40/.35)}
+#panel{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(29rem,100vw);border-left:6px solid var(--hot);overflow:auto}
+#panel[open]{animation:in .22s ease-out}@keyframes in{from{transform:translateX(2.5rem);opacity:0}}
+.x{float:right;background:#efe5cb}#panel h2{font:400 3rem/1 var(--px);margin:.2rem 0 .6rem}.role,.stack{color:#6a5a4b}#panel p{margin:.5rem 0}#panel ul{padding-left:1.2rem}#panel li{margin:.45rem 0}
+.stat{background:#efe5cb;padding:.8rem 1rem}.stat b{display:block;font:700 1.6rem/1.2 'Atkinson Hyperlegible',sans-serif}
+pre{background:var(--ink);color:var(--paper);padding:.7rem .9rem;overflow:auto;font-size:.88rem}.links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem!important}.links a{font:400 1.3rem/1 var(--px);color:var(--ink);background:var(--hot);border-bottom:4px solid #b98515;padding:.7rem .85rem .55rem;text-decoration:none}
+#term{width:min(42rem,calc(100vw - 2rem));background:#1f2a24;color:#dcead9;font:15px/1.5 ui-monospace,Consolas,monospace}#out{height:min(20rem,45dvh);overflow:auto;clear:both;padding-top:.6rem}#out p{margin:0 0 .3rem;white-space:pre-wrap;overflow-wrap:anywhere}.you{color:#8fe388}
+#term form{display:flex;gap:.6rem;margin-top:.8rem}#in{flex:1;min-width:0;background:none;border:0;border-bottom:2px solid #8fe388;color:inherit;font:inherit;font-size:16px;outline:0}
+@media(max-width:900px){.isl:not([aria-current]){display:none}.isl{flex:1;max-width:14rem}.intro{left:1rem;right:1rem;max-width:none;bottom:5.2rem}.b{padding:.75rem .7rem .6rem}.label{font-size:1.15rem}}
+@media(max-width:430px){.top{gap:.3rem}.b,.tag{font-size:1.15rem;padding-inline:.55rem}}
+@media(max-width:720px){#panel{margin:auto 0 0;width:100vw;max-width:none;height:auto;max-height:78dvh;border-left:0;border-top:6px solid var(--hot)}}
+@media(max-height:560px){#blurb,#hint{display:none}.intro{bottom:4.6rem}}
+@media(prefers-reduced-motion:reduce){#panel[open]{animation:none}}

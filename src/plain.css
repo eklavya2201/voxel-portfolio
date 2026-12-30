@@ -1,0 +1,8 @@
+@import '@fontsource/atkinson-hyperlegible/400.css';@import '@fontsource/atkinson-hyperlegible/700.css';@import '@fontsource/jersey-10/400.css';
+:root{color-scheme:light}body{margin:0;background:#fbf6e9;color:#2c241d;font:17px/1.55 'Atkinson Hyperlegible',sans-serif}
+main,.back{max-width:46rem;margin:auto;padding:0 1.25rem}.back{padding-top:1.25rem}main{padding-bottom:4rem}
+a{color:#1d5f8a}h1,h2{font-family:'Jersey 10',sans-serif;font-weight:400;line-height:1.1}h1{font-size:3.4rem;margin:1.5rem 0 .5rem}
+h2{font-size:2.2rem;margin:3rem 0 .5rem;padding-top:.8rem;border-top:4px solid #5da345}h3{font-size:1.2rem;margin:1.8rem 0 0}
+p{margin:.4rem 0}ul{margin:.4rem 0;padding-left:1.2rem}.role,.stack{color:#6a5a4b}.stack{font-size:.92rem}.links a{margin-right:1rem}
+pre{background:#2c241d;color:#fbf6e9;padding:.6rem .8rem;overflow:auto}dt{font-weight:700;margin-top:.6rem}dd{margin:0}
+@media print{.back{display:none}body{font-size:10pt;background:#fff}h1{font-size:22pt;margin-top:0}h2{font-size:14pt;margin-top:1rem}h3{font-size:11pt;margin-top:.7rem}article{break-inside:avoid}}
